@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use ToolBudgetBench, please cite the repository and paper draft."
+title: "ToolBudgetBench: Evaluating Tool Context Budget Allocation for LLM Agents"
+authors:
+  - family-names: "Li"
+    given-names: "Caroline"
+date-released: 2026-06-29
+license: MIT
+repository-code: "https://github.com/caroline-li-studio/ToolBudgetBench"
+keywords:
+  - llm-agents
+  - model-context-protocol
+  - tool-use
+  - benchmark
+  - context-engineering

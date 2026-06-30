@@ -1,0 +1,4 @@
+interface:
+  display_name: "ToolBudgetBench"
+  short_description: "Evaluate MCP tool context budgets"
+  default_prompt: "Use $toolbudgetbench to evaluate a local MCP-style tool registry and recommend a tool exposure strategy."

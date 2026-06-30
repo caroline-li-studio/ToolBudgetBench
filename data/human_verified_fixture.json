@@ -1,0 +1,1017 @@
+{
+  "description": "Human-verified ToolBudgetBench fixture for ground-truth schema smoke tests.",
+  "tools": [
+    {
+      "name": "crm.search_contacts",
+      "category": "crm",
+      "title": "Search Contacts",
+      "description": "Search contacts by name, company, email, or account relationship.",
+      "negative_guidance": "Do not use for creating new CRM records.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Name, company, or email to search for."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "tags": [
+        "search",
+        "contacts"
+      ]
+    },
+    {
+      "name": "crm.search_accounts",
+      "category": "crm",
+      "title": "Search Accounts",
+      "description": "Search company account records by name or domain.",
+      "negative_guidance": "Do not use for updating account fields.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Company name or web domain."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "tags": [
+        "search",
+        "accounts"
+      ]
+    },
+    {
+      "name": "crm.create_lead",
+      "category": "crm",
+      "title": "Create Lead",
+      "description": "Create a new lead record with contact and company details.",
+      "negative_guidance": "Do not use for searching existing records.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Lead title or company name."
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "tags": [
+        "create",
+        "lead"
+      ]
+    },
+    {
+      "name": "calendar.create_event",
+      "category": "calendar",
+      "title": "Create Event",
+      "description": "Create a calendar event with attendees, time, and title.",
+      "negative_guidance": "Do not use for searching existing events.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Event title."
+          },
+          "date": {
+            "type": "string",
+            "description": "ISO date.",
+            "format": "date"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "tags": [
+        "create",
+        "event"
+      ]
+    },
+    {
+      "name": "calendar.find_availability",
+      "category": "calendar",
+      "title": "Find Availability",
+      "description": "Find open time slots for attendees in a date range.",
+      "negative_guidance": "Do not use for creating or modifying events.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "People and date range to check."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "tags": [
+        "find",
+        "availability"
+      ]
+    },
+    {
+      "name": "email.send_message",
+      "category": "email",
+      "title": "Send Message",
+      "description": "Send an email message to recipients.",
+      "negative_guidance": "Do not use for creating a draft without sending.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Subject line."
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "tags": [
+        "send",
+        "message"
+      ]
+    },
+    {
+      "name": "email.search_messages",
+      "category": "email",
+      "title": "Search Messages",
+      "description": "Search email messages by sender, keyword, or date.",
+      "negative_guidance": "Do not use to send or modify messages.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Sender, keyword, or date."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "tags": [
+        "search",
+        "messages"
+      ]
+    },
+    {
+      "name": "files.search_files",
+      "category": "files",
+      "title": "Search Files",
+      "description": "Search files by name, type, owner, or text.",
+      "negative_guidance": "Do not use to read or modify file content.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "File name, owner, or text."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "tags": [
+        "search",
+        "files"
+      ]
+    },
+    {
+      "name": "files.read_file",
+      "category": "files",
+      "title": "Read File",
+      "description": "Read the content of a file.",
+      "negative_guidance": "Do not use for locating unknown files.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "File identifier."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "tags": [
+        "read",
+        "file"
+      ]
+    },
+    {
+      "name": "issues.create_issue",
+      "category": "issues",
+      "title": "Create Issue",
+      "description": "Create a new issue in a project tracker.",
+      "negative_guidance": "Do not use for searching or updating existing issues.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Issue title."
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "tags": [
+        "create",
+        "issue"
+      ]
+    },
+    {
+      "name": "issues.search_issues",
+      "category": "issues",
+      "title": "Search Issues",
+      "description": "Search issues by status, label, assignee, or text.",
+      "negative_guidance": "Do not use for creating new issues.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Issue status, label, assignee, or text."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "tags": [
+        "search",
+        "issues"
+      ]
+    },
+    {
+      "name": "support.search_tickets",
+      "category": "support",
+      "title": "Search Tickets",
+      "description": "Search support tickets by customer, status, or text.",
+      "negative_guidance": "Do not use for replying to or closing tickets.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Customer, status, or text."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "tags": [
+        "search",
+        "tickets"
+      ]
+    },
+    {
+      "name": "support.reply_ticket",
+      "category": "support",
+      "title": "Reply Ticket",
+      "description": "Reply to a support ticket.",
+      "negative_guidance": "Do not use to search for a ticket when the id is unknown.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Ticket identifier."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "tags": [
+        "reply",
+        "ticket"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "human_0001",
+      "query": "Find the existing customer record for Acme before preparing a follow-up.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "crm.search_contacts"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "crm.search_contacts"
+        ],
+        [
+          "crm.search_accounts"
+        ]
+      ],
+      "expected_result": "existing_customer_record_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "crm.search_contacts",
+        "crm.search_accounts"
+      ],
+      "distractor_tags": [
+        "crm",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0002",
+      "query": "Create a new lead for a company we just met at the conference.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "crm.create_lead"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "crm.create_lead"
+        ]
+      ],
+      "expected_result": "lead_created",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "crm.create_lead"
+      ],
+      "distractor_tags": [
+        "crm",
+        "create"
+      ]
+    },
+    {
+      "task_id": "human_0003",
+      "query": "Look up the account for Contoso by company name.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "crm.search_accounts"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "crm.search_accounts"
+        ],
+        [
+          "crm.search_contacts"
+        ]
+      ],
+      "expected_result": "account_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "crm.search_accounts",
+        "crm.search_contacts"
+      ],
+      "distractor_tags": [
+        "crm",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0004",
+      "query": "Set up a calendar event for the harness review meeting.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "calendar.create_event"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "calendar.create_event"
+        ]
+      ],
+      "expected_result": "event_created",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "calendar.create_event"
+      ],
+      "distractor_tags": [
+        "calendar",
+        "create"
+      ]
+    },
+    {
+      "task_id": "human_0005",
+      "query": "Find a free slot next week for Alice and Bob.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "calendar.find_availability"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "calendar.find_availability"
+        ]
+      ],
+      "expected_result": "availability_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "calendar.find_availability"
+      ],
+      "distractor_tags": [
+        "calendar",
+        "find"
+      ]
+    },
+    {
+      "task_id": "human_0006",
+      "query": "Send the interview prep notes to the team.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "email.send_message"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "email.send_message"
+        ]
+      ],
+      "expected_result": "message_sent",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "email.send_message"
+      ],
+      "distractor_tags": [
+        "email",
+        "send"
+      ]
+    },
+    {
+      "task_id": "human_0007",
+      "query": "Find the message thread where DeepSeek harness was discussed.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "email.search_messages"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "email.search_messages"
+        ]
+      ],
+      "expected_result": "messages_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "email.search_messages"
+      ],
+      "distractor_tags": [
+        "email",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0008",
+      "query": "Find the benchmark summary document in the shared drive.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "files.search_files"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "files.search_files"
+        ]
+      ],
+      "expected_result": "file_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "files.search_files"
+      ],
+      "distractor_tags": [
+        "files",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0009",
+      "query": "Open the known report file and read its content.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "files.read_file"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "files.read_file"
+        ]
+      ],
+      "expected_result": "file_read",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "files.read_file"
+      ],
+      "distractor_tags": [
+        "files",
+        "read"
+      ]
+    },
+    {
+      "task_id": "human_0010",
+      "query": "Create a tracker issue for the failing dynamic-k test.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "issues.create_issue"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "issues.create_issue"
+        ]
+      ],
+      "expected_result": "issue_created",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "issues.create_issue"
+      ],
+      "distractor_tags": [
+        "issues",
+        "create"
+      ]
+    },
+    {
+      "task_id": "human_0011",
+      "query": "Find open issues labeled benchmark before triage.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "issues.search_issues"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "issues.search_issues"
+        ]
+      ],
+      "expected_result": "issues_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "issues.search_issues"
+      ],
+      "distractor_tags": [
+        "issues",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0012",
+      "query": "Find the customer's support ticket before replying.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "support.search_tickets"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "support.search_tickets"
+        ]
+      ],
+      "expected_result": "ticket_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "support.search_tickets"
+      ],
+      "distractor_tags": [
+        "support",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0013",
+      "query": "Reply to the known support ticket with the prepared answer.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "support.reply_ticket"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "support.reply_ticket"
+        ]
+      ],
+      "expected_result": "ticket_replied",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "support.reply_ticket"
+      ],
+      "distractor_tags": [
+        "support",
+        "reply"
+      ]
+    },
+    {
+      "task_id": "human_0014",
+      "query": "Find the account, then send a follow-up email to the owner.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "crm.search_accounts",
+        "email.send_message"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "crm.search_accounts",
+          "email.send_message"
+        ],
+        [
+          "crm.search_contacts",
+          "email.send_message"
+        ]
+      ],
+      "expected_result": "followup_sent",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "crm.search_accounts",
+        "crm.search_contacts",
+        "email.send_message"
+      ],
+      "distractor_tags": [
+        "crm",
+        "email"
+      ]
+    },
+    {
+      "task_id": "human_0015",
+      "query": "Find the customer ticket, then reply to it.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "support.search_tickets",
+        "support.reply_ticket"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "support.search_tickets",
+          "support.reply_ticket"
+        ]
+      ],
+      "expected_result": "ticket_found_and_replied",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "support.search_tickets",
+        "support.reply_ticket"
+      ],
+      "distractor_tags": [
+        "support"
+      ]
+    },
+    {
+      "task_id": "human_0016",
+      "query": "Search for the design doc, then read the file.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "files.search_files",
+        "files.read_file"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "files.search_files",
+          "files.read_file"
+        ]
+      ],
+      "expected_result": "file_found_and_read",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "files.search_files",
+        "files.read_file"
+      ],
+      "distractor_tags": [
+        "files"
+      ]
+    },
+    {
+      "task_id": "human_0017",
+      "query": "Find a free slot, then create the review meeting.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "calendar.find_availability",
+        "calendar.create_event"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "calendar.find_availability",
+          "calendar.create_event"
+        ]
+      ],
+      "expected_result": "slot_found_and_event_created",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "calendar.find_availability",
+        "calendar.create_event"
+      ],
+      "distractor_tags": [
+        "calendar"
+      ]
+    },
+    {
+      "task_id": "human_0018",
+      "query": "Find the bug issue, then email the owner.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "issues.search_issues",
+        "email.send_message"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "issues.search_issues",
+          "email.send_message"
+        ]
+      ],
+      "expected_result": "owner_notified",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "issues.search_issues",
+        "email.send_message"
+      ],
+      "distractor_tags": [
+        "issues",
+        "email"
+      ]
+    },
+    {
+      "task_id": "human_0019",
+      "query": "Use the standard way to find a CRM contact, not a create action.",
+      "kind": "ambiguous_similar",
+      "gold_tools": [
+        "crm.search_contacts"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "crm.search_contacts"
+        ],
+        [
+          "crm.search_accounts"
+        ]
+      ],
+      "expected_result": "crm_record_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "crm.search_contacts",
+        "crm.search_accounts"
+      ],
+      "distractor_tags": [
+        "crm",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0020",
+      "query": "Use the standard calendar availability lookup, not event creation.",
+      "kind": "ambiguous_similar",
+      "gold_tools": [
+        "calendar.find_availability"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "calendar.find_availability"
+        ]
+      ],
+      "expected_result": "availability_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "calendar.find_availability"
+      ],
+      "distractor_tags": [
+        "calendar",
+        "find"
+      ]
+    },
+    {
+      "task_id": "human_0021",
+      "query": "Use search for existing issues, not create a new issue.",
+      "kind": "ambiguous_similar",
+      "gold_tools": [
+        "issues.search_issues"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "issues.search_issues"
+        ]
+      ],
+      "expected_result": "issues_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "issues.search_issues"
+      ],
+      "distractor_tags": [
+        "issues",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0022",
+      "query": "Use file search to locate the unknown document, not read_file yet.",
+      "kind": "ambiguous_similar",
+      "gold_tools": [
+        "files.search_files"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "files.search_files"
+        ]
+      ],
+      "expected_result": "file_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "files.search_files"
+      ],
+      "distractor_tags": [
+        "files",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0023",
+      "query": "Use support search to find the ticket, not reply yet.",
+      "kind": "ambiguous_similar",
+      "gold_tools": [
+        "support.search_tickets"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "support.search_tickets"
+        ]
+      ],
+      "expected_result": "ticket_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "support.search_tickets"
+      ],
+      "distractor_tags": [
+        "support",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0024",
+      "query": "Use email search to locate the old thread, not send a new email.",
+      "kind": "ambiguous_similar",
+      "gold_tools": [
+        "email.search_messages"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "email.search_messages"
+        ]
+      ],
+      "expected_result": "messages_found",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "email.search_messages"
+      ],
+      "distractor_tags": [
+        "email",
+        "search"
+      ]
+    },
+    {
+      "task_id": "human_0025",
+      "query": "For a known ticket id, reply directly instead of searching.",
+      "kind": "ambiguous_similar",
+      "gold_tools": [
+        "support.reply_ticket"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "support.reply_ticket"
+        ]
+      ],
+      "expected_result": "ticket_replied",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "support.reply_ticket"
+      ],
+      "distractor_tags": [
+        "support",
+        "reply"
+      ]
+    },
+    {
+      "task_id": "human_0026",
+      "query": "For a known report file id, read the file directly instead of searching.",
+      "kind": "ambiguous_similar",
+      "gold_tools": [
+        "files.read_file"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "files.read_file"
+        ]
+      ],
+      "expected_result": "file_read",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "files.read_file"
+      ],
+      "distractor_tags": [
+        "files",
+        "read"
+      ]
+    },
+    {
+      "task_id": "human_0027",
+      "query": "Search CRM for the person, then create a calendar meeting.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "crm.search_contacts",
+        "calendar.create_event"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "crm.search_contacts",
+          "calendar.create_event"
+        ],
+        [
+          "crm.search_accounts",
+          "calendar.create_event"
+        ]
+      ],
+      "expected_result": "crm_found_and_meeting_created",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "crm.search_contacts",
+        "crm.search_accounts",
+        "calendar.create_event"
+      ],
+      "distractor_tags": [
+        "crm",
+        "calendar"
+      ]
+    },
+    {
+      "task_id": "human_0028",
+      "query": "Find the old email thread, then create an issue from it.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "email.search_messages",
+        "issues.create_issue"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "email.search_messages",
+          "issues.create_issue"
+        ]
+      ],
+      "expected_result": "thread_found_and_issue_created",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "email.search_messages",
+        "issues.create_issue"
+      ],
+      "distractor_tags": [
+        "email",
+        "issues"
+      ]
+    },
+    {
+      "task_id": "human_0029",
+      "query": "Find open benchmark issues, then schedule a review meeting.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "issues.search_issues",
+        "calendar.create_event"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "issues.search_issues",
+          "calendar.create_event"
+        ]
+      ],
+      "expected_result": "issues_found_and_meeting_created",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "issues.search_issues",
+        "calendar.create_event"
+      ],
+      "distractor_tags": [
+        "issues",
+        "calendar"
+      ]
+    },
+    {
+      "task_id": "human_0030",
+      "query": "Find the customer support ticket, then send the account owner an email.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "support.search_tickets",
+        "email.send_message"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "support.search_tickets",
+          "email.send_message"
+        ]
+      ],
+      "expected_result": "ticket_found_and_owner_emailed",
+      "gold_source": "human_verified",
+      "allowed_tools": [
+        "support.search_tickets",
+        "email.send_message"
+      ],
+      "distractor_tags": [
+        "support",
+        "email"
+      ]
+    }
+  ]
+}

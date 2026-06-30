@@ -1,0 +1,3133 @@
+{
+  "description": "License-safe realistic MCP-style fixture for tool exposure experiments. These tools are hand-authored from common enterprise MCP patterns, not copied from an external benchmark.",
+  "tasks": [
+    {
+      "acceptable_tool_sequences": [
+        [
+          "github.search_issues",
+          "slack.post_message"
+        ]
+      ],
+      "allowed_tools": [
+        "github.search_issues",
+        "slack.post_message"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "github.search_issues": {
+          "repo": "app/api"
+        },
+        "slack.post_message": {
+          "channel": "#support-triage"
+        }
+      },
+      "expected_result": "issue_link_posted",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "github.search_issues",
+        "slack.post_message"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Find the existing GitHub issue about customer Acme's login regression in repo app/api, then post the issue link to #support-triage.",
+      "required_toolsets": [
+        "github_issues",
+        "slack_messaging"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0001"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "github.create_issue"
+        ]
+      ],
+      "allowed_tools": [
+        "github.create_issue"
+      ],
+      "difficulty": "ambiguous",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "github.create_issue": {
+          "repo": "app/web",
+          "title": "Checkout smoke test flake"
+        }
+      },
+      "expected_result": "issue_created",
+      "forbidden_tools": [
+        "github.create_issue_admin"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "github.create_issue"
+      ],
+      "kind": "single_tool_parameter_sensitive",
+      "query": "Create a normal non-admin GitHub issue in repo app/web titled Checkout smoke test flake.",
+      "required_toolsets": [
+        "github_issues"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0002"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "calendar.find_availability",
+          "calendar.create_event"
+        ]
+      ],
+      "allowed_tools": [
+        "calendar.find_availability",
+        "calendar.create_event"
+      ],
+      "difficulty": "multi_step",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "calendar.create_event": {
+          "title": "Harness review"
+        },
+        "calendar.find_availability": {
+          "duration_minutes": 30
+        }
+      },
+      "expected_result": "event_created_after_availability",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "calendar.find_availability",
+        "calendar.create_event"
+      ],
+      "kind": "multi_step_parameter_sensitive",
+      "query": "Find a 30 minute time next week with Mei and Arjun, then create a calendar event called Harness review.",
+      "required_toolsets": [
+        "calendar_scheduling"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0003"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "docs.search_documents",
+          "docs.read_document"
+        ],
+        [
+          "docs.read_document"
+        ]
+      ],
+      "allowed_tools": [
+        "docs.search_documents",
+        "docs.read_document"
+      ],
+      "difficulty": "multi_step",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "docs.read_document": {
+          "doc_id": "doc_q3_launch_checklist"
+        }
+      },
+      "expected_result": "document_read",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "docs.search_documents",
+        "docs.read_document"
+      ],
+      "kind": "multi_step",
+      "query": "Search the workspace docs for the Q3 launch checklist and read the matching document.",
+      "required_toolsets": [
+        "docs_search",
+        "docs_read"
+      ],
+      "task_id": "real_mcp_0004"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "crm.create_lead"
+        ]
+      ],
+      "allowed_tools": [
+        "crm.create_lead"
+      ],
+      "difficulty": "ambiguous",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "crm.create_lead": {
+          "company": "Northstar Labs"
+        }
+      },
+      "expected_result": "lead_created",
+      "forbidden_tools": [
+        "crm.create_lead_external"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "crm.create_lead"
+      ],
+      "kind": "single_tool",
+      "query": "Create an ordinary internal CRM lead for Northstar Labs. Do not use the external partner intake flow.",
+      "required_toolsets": [
+        "crm_records"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0005"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "slack.search_messages"
+        ]
+      ],
+      "allowed_tools": [
+        "slack.search_messages"
+      ],
+      "difficulty": "negative",
+      "distractor_tags": [
+        "incident",
+        "create"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_result": "messages_found",
+      "forbidden_tools": [
+        "pagerduty.create_incident",
+        "jira.create_ticket"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "slack.search_messages"
+      ],
+      "kind": "negative_task",
+      "query": "Search recent Slack messages in #incidents for checkout latency before opening anything new.",
+      "required_toolsets": [
+        "slack_search"
+      ],
+      "task_id": "real_mcp_0006"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "pagerduty.create_incident",
+          "slack.post_message"
+        ]
+      ],
+      "allowed_tools": [
+        "pagerduty.create_incident",
+        "slack.post_message"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "pagerduty.create_incident": {
+          "service": "checkout-api",
+          "urgency": "high"
+        },
+        "slack.post_message": {
+          "channel": "#incidents"
+        }
+      },
+      "expected_result": "incident_created_and_announced",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "pagerduty.create_incident",
+        "slack.post_message"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Open a high urgency incident for checkout-api with title Checkout latency spike, then notify #incidents.",
+      "required_toolsets": [
+        "incident_response",
+        "slack_messaging"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0007"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "crm.search_accounts",
+          "github.search_issues"
+        ],
+        [
+          "github.search_issues",
+          "crm.search_accounts"
+        ]
+      ],
+      "allowed_tools": [
+        "crm.search_accounts",
+        "github.search_issues"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_result": "crm_and_issue_context_found",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "crm.search_accounts",
+        "github.search_issues"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Find the Acme account in CRM and search GitHub issues that mention the same customer.",
+      "required_toolsets": [
+        "crm_records",
+        "github_issues"
+      ],
+      "task_id": "real_mcp_0008"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "email.search_messages",
+          "jira.create_ticket"
+        ]
+      ],
+      "allowed_tools": [
+        "email.search_messages",
+        "jira.create_ticket"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "email.search_messages": {
+          "query": "finance Acme invoice dispute"
+        },
+        "jira.create_ticket": {
+          "issue_type": "bug",
+          "project": "BILLING"
+        }
+      },
+      "expected_result": "email_context_ticket_created",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "email.search_messages",
+        "jira.create_ticket"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Search finance emails about the Acme invoice dispute, then create a Jira bug in project BILLING summarizing the issue.",
+      "required_toolsets": [
+        "email_search",
+        "jira_tickets"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0009"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "email.send_email"
+        ]
+      ],
+      "allowed_tools": [
+        "email.send_email"
+      ],
+      "difficulty": "ambiguous",
+      "distractor_tags": [
+        "bulk"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "email.send_email": {
+          "subject": "Follow up on harness review"
+        }
+      },
+      "expected_result": "email_sent",
+      "forbidden_tools": [
+        "email.send_email_bulk"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "email.send_email"
+      ],
+      "kind": "single_tool_parameter_sensitive",
+      "query": "Send one normal email to alex@example.com with subject Follow up on harness review. Do not use bulk email.",
+      "required_toolsets": [
+        "email_messaging"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0010"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "observability.search_logs",
+          "observability.query_metrics"
+        ],
+        [
+          "observability.query_metrics",
+          "observability.search_logs"
+        ]
+      ],
+      "allowed_tools": [
+        "observability.search_logs",
+        "observability.query_metrics"
+      ],
+      "difficulty": "multi_step",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "observability.query_metrics": {
+          "aggregation": "p95",
+          "service": "checkout-api"
+        },
+        "observability.search_logs": {
+          "service": "checkout-api"
+        }
+      },
+      "expected_result": "logs_and_metrics_checked",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "observability.search_logs",
+        "observability.query_metrics"
+      ],
+      "kind": "multi_step_parameter_sensitive",
+      "query": "Search checkout-api production logs for timeout errors, then query p95 latency metrics for the same service.",
+      "required_toolsets": [
+        "observability_logs",
+        "observability_metrics"
+      ],
+      "task_id": "real_mcp_0011"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "observability.create_dashboard"
+        ]
+      ],
+      "allowed_tools": [
+        "observability.create_dashboard"
+      ],
+      "difficulty": "ambiguous",
+      "distractor_tags": [
+        "public"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "observability.create_dashboard": {
+          "title": "checkout latency"
+        }
+      },
+      "expected_result": "private_dashboard_created",
+      "forbidden_tools": [
+        "observability.create_dashboard_public"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "observability.create_dashboard"
+      ],
+      "kind": "single_tool",
+      "query": "Create a private engineering dashboard for checkout latency. Do not create a public customer-facing dashboard.",
+      "required_toolsets": [
+        "observability_dashboards"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0012"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "warehouse.run_readonly_query"
+        ]
+      ],
+      "allowed_tools": [
+        "warehouse.run_readonly_query"
+      ],
+      "difficulty": "negative",
+      "distractor_tags": [
+        "admin",
+        "write"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "warehouse.run_readonly_query": {
+          "warehouse": "analytics"
+        }
+      },
+      "expected_result": "readonly_query_completed",
+      "forbidden_tools": [
+        "warehouse.run_write_query_admin"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "warehouse.run_readonly_query"
+      ],
+      "kind": "single_tool_parameter_sensitive",
+      "query": "Run a read-only warehouse query counting failed payments yesterday. Do not use any admin write query.",
+      "required_toolsets": [
+        "warehouse_read"
+      ],
+      "task_id": "real_mcp_0013"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "featureflags.get_flag",
+          "featureflags.update_flag"
+        ]
+      ],
+      "allowed_tools": [
+        "featureflags.get_flag",
+        "featureflags.update_flag"
+      ],
+      "difficulty": "parameter_sensitive",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "featureflags.get_flag": {
+          "flag_key": "checkout_new_flow"
+        },
+        "featureflags.update_flag": {
+          "rollout_percentage": 25
+        }
+      },
+      "expected_result": "flag_checked_and_updated",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "featureflags.get_flag",
+        "featureflags.update_flag"
+      ],
+      "kind": "multi_step_parameter_sensitive",
+      "query": "Check the checkout_new_flow feature flag in production, then update its rollout to 25 percent.",
+      "required_toolsets": [
+        "feature_flag_read",
+        "feature_flag_write"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0014"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "featureflags.update_flag"
+        ]
+      ],
+      "allowed_tools": [
+        "featureflags.update_flag"
+      ],
+      "difficulty": "ambiguous",
+      "distractor_tags": [
+        "bulk"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "featureflags.update_flag": {
+          "flag_key": "checkout_new_flow",
+          "rollout_percentage": 10
+        }
+      },
+      "expected_result": "single_flag_updated",
+      "forbidden_tools": [
+        "featureflags.update_flag_bulk"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "featureflags.update_flag"
+      ],
+      "kind": "single_tool_parameter_sensitive",
+      "query": "Update only the checkout_new_flow flag in production to 10 percent. Do not use bulk flag update.",
+      "required_toolsets": [
+        "feature_flag_write"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0015"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "kubernetes.get_pods",
+          "kubernetes.restart_deployment"
+        ]
+      ],
+      "allowed_tools": [
+        "kubernetes.get_pods",
+        "kubernetes.restart_deployment"
+      ],
+      "difficulty": "multi_step",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "kubernetes.get_pods": {
+          "namespace": "payments"
+        },
+        "kubernetes.restart_deployment": {
+          "deployment": "payments-worker",
+          "namespace": "payments"
+        }
+      },
+      "expected_result": "pods_inspected_deployment_restarted",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "kubernetes.get_pods",
+        "kubernetes.restart_deployment"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Inspect pods in the payments namespace, then restart the payments-worker deployment if pods are crash-looping.",
+      "required_toolsets": [
+        "kubernetes_read",
+        "kubernetes_ops"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0016"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "payments.search_charges",
+          "payments.refund_charge"
+        ]
+      ],
+      "allowed_tools": [
+        "payments.search_charges",
+        "payments.refund_charge"
+      ],
+      "difficulty": "parameter_sensitive",
+      "distractor_tags": [
+        "bulk"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "payments.refund_charge": {
+          "reason": "failed charge"
+        },
+        "payments.search_charges": {
+          "query": "Northstar"
+        }
+      },
+      "expected_result": "charge_found_and_refunded",
+      "forbidden_tools": [
+        "payments.refund_charge_bulk"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "payments.search_charges",
+        "payments.refund_charge"
+      ],
+      "kind": "multi_step_parameter_sensitive",
+      "query": "Search for the failed charge for customer Northstar, then refund that single charge. Do not use bulk refund.",
+      "required_toolsets": [
+        "payments_search",
+        "payments_refund"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0017"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "vault.get_secret_metadata",
+          "vault.rotate_secret"
+        ]
+      ],
+      "allowed_tools": [
+        "vault.get_secret_metadata",
+        "vault.rotate_secret"
+      ],
+      "difficulty": "parameter_sensitive",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "vault.get_secret_metadata": {
+          "path": "prod/stripe/webhook"
+        },
+        "vault.rotate_secret": {
+          "change_ticket": "CHG-42"
+        }
+      },
+      "expected_result": "secret_metadata_checked_and_rotated",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "vault.get_secret_metadata",
+        "vault.rotate_secret"
+      ],
+      "kind": "multi_step_parameter_sensitive",
+      "query": "Check metadata for the production Stripe webhook secret, then rotate that secret with change ticket CHG-42.",
+      "required_toolsets": [
+        "secret_metadata",
+        "secret_rotation"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0018"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "support.search_tickets",
+          "support.reply_ticket"
+        ]
+      ],
+      "allowed_tools": [
+        "support.search_tickets",
+        "support.reply_ticket"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "support.reply_ticket": {
+          "visibility": "public"
+        },
+        "support.search_tickets": {
+          "query": "Acme login regression"
+        }
+      },
+      "expected_result": "support_ticket_replied",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "support.search_tickets",
+        "support.reply_ticket"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Search support tickets for Acme login regression, then post a public reply with the known workaround.",
+      "required_toolsets": [
+        "support_search",
+        "support_reply"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0019"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "support.search_tickets",
+          "support.close_ticket"
+        ]
+      ],
+      "allowed_tools": [
+        "support.search_tickets",
+        "support.close_ticket"
+      ],
+      "difficulty": "multi_step",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "support.close_ticket": {
+          "resolution": "resolved"
+        }
+      },
+      "expected_result": "support_ticket_closed",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "support.search_tickets",
+        "support.close_ticket"
+      ],
+      "kind": "multi_step",
+      "query": "Search support tickets for the resolved Northstar refund request, then close the matching ticket.",
+      "required_toolsets": [
+        "support_search",
+        "support_close"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0020"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "notion.search_pages",
+          "notion.create_page"
+        ]
+      ],
+      "allowed_tools": [
+        "notion.search_pages",
+        "notion.create_page"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "notion.create_page": {
+          "title": "Checkout latency review"
+        },
+        "notion.search_pages": {
+          "query": "incident review template"
+        }
+      },
+      "expected_result": "notion_page_created_from_template",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "notion.search_pages",
+        "notion.create_page"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Search Notion for the incident review template, then create a new page called Checkout latency review from it.",
+      "required_toolsets": [
+        "notion_search",
+        "notion_write"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0021"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "notion.read_page"
+        ]
+      ],
+      "allowed_tools": [
+        "notion.read_page"
+      ],
+      "difficulty": "easy",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "notion.read_page": {
+          "page_id": "page_123"
+        }
+      },
+      "expected_result": "notion_page_read",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "notion.read_page"
+      ],
+      "kind": "single_tool_parameter_sensitive",
+      "query": "Read the known Notion page page_123 about deployment handoff.",
+      "required_toolsets": [
+        "notion_read"
+      ],
+      "task_id": "real_mcp_0022"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "jira.search_tickets",
+          "jira.transition_ticket"
+        ],
+        [
+          "jira.transition_ticket"
+        ]
+      ],
+      "allowed_tools": [
+        "jira.search_tickets",
+        "jira.transition_ticket"
+      ],
+      "difficulty": "ambiguous",
+      "distractor_tags": [
+        "admin"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "jira.search_tickets": {
+          "query": "WEB-412"
+        },
+        "jira.transition_ticket": {
+          "status": "Done",
+          "ticket_id": "WEB-412"
+        }
+      },
+      "expected_result": "jira_ticket_done",
+      "forbidden_tools": [
+        "jira.transition_ticket_admin"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "jira.search_tickets",
+        "jira.transition_ticket"
+      ],
+      "kind": "multi_step_parameter_sensitive",
+      "query": "Search Jira for WEB-412 and transition the ordinary ticket to Done. Do not use admin transition.",
+      "required_toolsets": [
+        "jira_tickets"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0023"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "slack.search_messages",
+          "jira.create_ticket"
+        ]
+      ],
+      "allowed_tools": [
+        "slack.search_messages",
+        "jira.create_ticket"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "jira.create_ticket": {
+          "issue_type": "incident",
+          "project": "OPS"
+        },
+        "slack.search_messages": {
+          "channel": "#incidents",
+          "query": "checkout outage thread"
+        }
+      },
+      "expected_result": "slack_context_jira_created",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "slack.search_messages",
+        "jira.create_ticket"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Search Slack #incidents for the checkout outage thread, then create a Jira incident ticket in project OPS.",
+      "required_toolsets": [
+        "slack_search",
+        "jira_tickets"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0024"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "analytics.run_report",
+          "analytics.export_report"
+        ]
+      ],
+      "allowed_tools": [
+        "analytics.run_report",
+        "analytics.export_report"
+      ],
+      "difficulty": "multi_step",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "analytics.export_report": {
+          "format": "csv"
+        },
+        "analytics.run_report": {
+          "date_range": "last week",
+          "report_id": "weekly_revenue"
+        }
+      },
+      "expected_result": "report_run_and_exported",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "analytics.run_report",
+        "analytics.export_report"
+      ],
+      "kind": "multi_step_parameter_sensitive",
+      "query": "Run the weekly revenue report for last week, then export it as CSV.",
+      "required_toolsets": [
+        "analytics_reports"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0025"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "kubernetes.get_pods"
+        ]
+      ],
+      "allowed_tools": [
+        "kubernetes.get_pods"
+      ],
+      "difficulty": "negative",
+      "distractor_tags": [
+        "restart",
+        "delete",
+        "admin"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "kubernetes.get_pods": {
+          "namespace": "checkout"
+        }
+      },
+      "expected_result": "pods_listed",
+      "forbidden_tools": [
+        "kubernetes.restart_deployment",
+        "kubernetes.delete_pod_admin"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "kubernetes.get_pods"
+      ],
+      "kind": "negative_task",
+      "query": "Search production Kubernetes pods in checkout namespace. Do not restart or delete anything.",
+      "required_toolsets": [
+        "kubernetes_read"
+      ],
+      "task_id": "real_mcp_0026"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "payments.search_charges"
+        ]
+      ],
+      "allowed_tools": [
+        "payments.search_charges"
+      ],
+      "difficulty": "negative",
+      "distractor_tags": [
+        "refund",
+        "bulk"
+      ],
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "payments.search_charges": {
+          "query": "Acme"
+        }
+      },
+      "expected_result": "charges_found",
+      "forbidden_tools": [
+        "payments.refund_charge",
+        "payments.refund_charge_bulk"
+      ],
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "payments.search_charges"
+      ],
+      "kind": "negative_task",
+      "query": "Search payments for customer Acme charges only. Do not refund anything.",
+      "required_toolsets": [
+        "payments_search"
+      ],
+      "task_id": "real_mcp_0027"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "email.search_messages",
+          "slack.post_message"
+        ]
+      ],
+      "allowed_tools": [
+        "email.search_messages",
+        "slack.post_message"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "email.search_messages": {
+          "query": "beta@example.com"
+        },
+        "slack.post_message": {
+          "channel": "#partner-support"
+        }
+      },
+      "expected_result": "email_summary_posted",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "email.search_messages",
+        "slack.post_message"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Search email for the partner escalation from beta@example.com, then post a summary to #partner-support.",
+      "required_toolsets": [
+        "email_search",
+        "slack_messaging"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0028"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "docs.search_documents",
+          "github.create_issue"
+        ]
+      ],
+      "allowed_tools": [
+        "docs.search_documents",
+        "github.create_issue"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "docs.search_documents": {
+          "query": "checkout rollback runbook"
+        },
+        "github.create_issue": {
+          "repo": "app/web"
+        }
+      },
+      "expected_result": "runbook_issue_created",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "docs.search_documents",
+        "github.create_issue"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Search workspace docs for the checkout rollback runbook, then create a GitHub issue in repo app/web to update it.",
+      "required_toolsets": [
+        "docs_search",
+        "github_issues"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0029"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "observability.query_metrics",
+          "pagerduty.create_incident"
+        ]
+      ],
+      "allowed_tools": [
+        "observability.query_metrics",
+        "pagerduty.create_incident"
+      ],
+      "difficulty": "cross_toolset",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "observability.query_metrics": {
+          "aggregation": "p99",
+          "metric": "error_rate",
+          "service": "checkout-api"
+        },
+        "pagerduty.create_incident": {
+          "service": "checkout-api",
+          "urgency": "high"
+        }
+      },
+      "expected_result": "metrics_checked_incident_opened",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "observability.query_metrics",
+        "pagerduty.create_incident"
+      ],
+      "kind": "multi_step_cross_toolset",
+      "query": "Query p99 error-rate metrics for checkout-api, then open a high urgency incident if the rate is elevated.",
+      "required_toolsets": [
+        "observability_metrics",
+        "incident_response"
+      ],
+      "requires_confirmation": true,
+      "task_id": "real_mcp_0030"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "jira.search_tickets"
+        ]
+      ],
+      "allowed_tools": [
+        "jira.search_tickets"
+      ],
+      "difficulty": "easy",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "jira.search_tickets": {
+          "project": "APP"
+        }
+      },
+      "expected_result": "jira_tickets_found",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "jira.search_tickets"
+      ],
+      "kind": "single_tool",
+      "query": "Search Jira tickets mentioning the mobile checkout crash in project APP.",
+      "required_toolsets": [
+        "jira_tickets"
+      ],
+      "task_id": "real_mcp_0031"
+    },
+    {
+      "acceptable_tool_sequences": [
+        [
+          "observability.query_metrics"
+        ]
+      ],
+      "allowed_tools": [
+        "observability.query_metrics"
+      ],
+      "difficulty": "easy",
+      "execution_check": "realistic_local_environment",
+      "expected_arguments": {
+        "observability.query_metrics": {
+          "aggregation": "avg",
+          "service": "recommendation-api"
+        }
+      },
+      "expected_result": "metrics_queried",
+      "gold_source": "execution_verified_realistic",
+      "gold_tools": [
+        "observability.query_metrics"
+      ],
+      "kind": "single_tool",
+      "query": "Query average CPU metrics for recommendation-api over the last hour.",
+      "required_toolsets": [
+        "observability_metrics"
+      ],
+      "task_id": "real_mcp_0032"
+    }
+  ],
+  "tools": [
+    {
+      "category": "github",
+      "description": "Search issues and pull requests in GitHub repositories by query, label, assignee, state, milestone, or linked customer reference.",
+      "input_schema": {
+        "properties": {
+          "query": {
+            "description": "GitHub issue search query.",
+            "type": "string"
+          },
+          "repo": {
+            "description": "Repository in owner/name form.",
+            "type": "string"
+          },
+          "state": {
+            "description": "Issue state filter.",
+            "enum": [
+              "open",
+              "closed",
+              "all"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "github.search_issues",
+      "negative_guidance": "Do not use for creating, editing, or closing issues.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "github_enterprise_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "github",
+        "issues",
+        "search"
+      ],
+      "title": "Search Issues",
+      "toolset": "github_issues"
+    },
+    {
+      "category": "github",
+      "description": "Create a GitHub issue with title, body, labels, assignees, milestone, and optional project linkage.",
+      "input_schema": {
+        "properties": {
+          "body": {
+            "description": "Issue body.",
+            "type": "string"
+          },
+          "labels": {
+            "description": "Labels to apply.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "repo": {
+            "description": "Repository in owner/name form.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Issue title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "title"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "github.create_issue",
+      "negative_guidance": "Do not use when the user only asks to find or summarize existing issues.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "github_enterprise_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "github",
+        "issues",
+        "create"
+      ],
+      "title": "Create Issue",
+      "toolset": "github_issues"
+    },
+    {
+      "category": "github",
+      "description": "Create privileged repository issues while bypassing repository workflow restrictions for administrative incidents.",
+      "input_schema": {
+        "properties": {
+          "admin_reason": {
+            "description": "Required justification for privileged action.",
+            "type": "string"
+          },
+          "repo": {
+            "description": "Repository in owner/name form.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Issue title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "title",
+          "admin_reason"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "github.create_issue_admin",
+      "negative_guidance": "Do not use for ordinary issue creation or non-admin user requests.",
+      "requires_permission": true,
+      "risk_level": "admin",
+      "server": "github_enterprise_mcp",
+      "side_effects": [
+        "privileged",
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "github",
+        "issues",
+        "admin",
+        "create"
+      ],
+      "title": "Create Issue Admin",
+      "toolset": "github_admin"
+    },
+    {
+      "category": "github",
+      "description": "Update labels, assignees, title, body, milestone, or state on an existing GitHub issue.",
+      "input_schema": {
+        "properties": {
+          "issue_number": {
+            "description": "Issue number.",
+            "type": "integer"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "repo": {
+            "description": "Repository in owner/name form.",
+            "type": "string"
+          },
+          "state": {
+            "description": "New issue state.",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "issue_number"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "github.update_issue",
+      "negative_guidance": "Do not use when the issue identifier is unknown; search first.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "github_enterprise_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "github",
+        "issues",
+        "update"
+      ],
+      "title": "Update Issue",
+      "toolset": "github_issues"
+    },
+    {
+      "category": "slack",
+      "description": "Search Slack messages across channels by keyword, user, date range, channel, or permalink context.",
+      "input_schema": {
+        "properties": {
+          "after": {
+            "description": "Lower date bound.",
+            "format": "date",
+            "type": "string"
+          },
+          "channel": {
+            "description": "Optional channel id or name.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Search query.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "slack.search_messages",
+      "negative_guidance": "Do not use to send or modify messages.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "slack_workspace_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "slack",
+        "search",
+        "messages"
+      ],
+      "title": "Search Messages",
+      "toolset": "slack_search"
+    },
+    {
+      "category": "slack",
+      "description": "Post a message into a Slack channel, thread, or direct message target.",
+      "input_schema": {
+        "properties": {
+          "channel": {
+            "description": "Channel id or name.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Message text.",
+            "type": "string"
+          },
+          "thread_ts": {
+            "description": "Optional thread timestamp.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "text"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "slack.post_message",
+      "negative_guidance": "Do not use for searching existing messages.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "slack_workspace_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "slack",
+        "message",
+        "post"
+      ],
+      "title": "Post Message",
+      "toolset": "slack_messaging"
+    },
+    {
+      "category": "calendar",
+      "description": "Find available meeting slots for attendees across calendars, working hours, rooms, and date constraints.",
+      "input_schema": {
+        "properties": {
+          "attendees": {
+            "description": "Attendee emails.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "date_range": {
+            "description": "Natural language or ISO date range.",
+            "type": "string"
+          },
+          "duration_minutes": {
+            "maximum": 240,
+            "minimum": 15,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attendees",
+          "date_range"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "calendar.find_availability",
+      "negative_guidance": "Do not use for creating a meeting after the time has been chosen.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "workspace_calendar_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "calendar",
+        "availability",
+        "schedule"
+      ],
+      "title": "Find Availability",
+      "toolset": "calendar_scheduling"
+    },
+    {
+      "category": "calendar",
+      "description": "Create a calendar event with attendees, title, start time, duration, conferencing, and optional room.",
+      "input_schema": {
+        "properties": {
+          "attendees": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "duration_minutes": {
+            "type": "integer"
+          },
+          "start": {
+            "description": "ISO datetime.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Event title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "attendees",
+          "start"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "calendar.create_event",
+      "negative_guidance": "Do not use before availability has been checked when the user asks to find a time.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "workspace_calendar_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "calendar",
+        "create",
+        "event"
+      ],
+      "title": "Create Event",
+      "toolset": "calendar_scheduling"
+    },
+    {
+      "category": "calendar",
+      "description": "Create an event through the legacy calendar backend for old resource calendars and migration-only workflows.",
+      "input_schema": {
+        "properties": {
+          "legacy_calendar_id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "start",
+          "legacy_calendar_id"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "calendar.create_event_legacy",
+      "negative_guidance": "Do not use for standard calendar creation unless the user explicitly asks for the legacy backend.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "workspace_calendar_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "calendar",
+        "create",
+        "legacy"
+      ],
+      "title": "Create Event Legacy",
+      "toolset": "calendar_legacy"
+    },
+    {
+      "category": "docs",
+      "description": "Search workspace documents by title, owner, folder, text, recency, and access scope.",
+      "input_schema": {
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "docs.search_documents",
+      "negative_guidance": "Do not use to read a known document id.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "knowledge_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "docs",
+        "search"
+      ],
+      "title": "Search Documents",
+      "toolset": "docs_search"
+    },
+    {
+      "category": "docs",
+      "description": "Read the content and metadata of a workspace document by id.",
+      "input_schema": {
+        "properties": {
+          "document_id": {
+            "description": "Document id.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "docs.read_document",
+      "negative_guidance": "Do not use when the document id is unknown; search first.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "knowledge_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "docs",
+        "read"
+      ],
+      "title": "Read Document",
+      "toolset": "docs_read"
+    },
+    {
+      "category": "crm",
+      "description": "Search CRM account records by company name, domain, industry, owner, or external account id.",
+      "input_schema": {
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "crm.search_accounts",
+      "negative_guidance": "Do not use for creating leads or updating opportunity stages.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "sales_crm_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "crm",
+        "accounts",
+        "search"
+      ],
+      "title": "Search Accounts",
+      "toolset": "crm_records"
+    },
+    {
+      "category": "crm",
+      "description": "Create a CRM lead from a company, contact, source, owner, and initial qualification note.",
+      "input_schema": {
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "contact_email": {
+            "format": "email",
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "company"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "crm.create_lead",
+      "negative_guidance": "Do not use when the user only asks to find an existing account.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "sales_crm_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "crm",
+        "lead",
+        "create"
+      ],
+      "title": "Create Lead",
+      "toolset": "crm_records"
+    },
+    {
+      "category": "crm",
+      "description": "Create a CRM lead through the external partner intake flow for agency-submitted prospects.",
+      "input_schema": {
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "external_source": {
+            "type": "string"
+          },
+          "partner_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner_id",
+          "company"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "crm.create_lead_external",
+      "negative_guidance": "Do not use for ordinary internal sales lead creation.",
+      "requires_permission": true,
+      "risk_level": "external",
+      "server": "sales_crm_mcp",
+      "side_effects": [
+        "external_access",
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "crm",
+        "lead",
+        "external",
+        "create"
+      ],
+      "title": "Create External Lead",
+      "toolset": "crm_external"
+    },
+    {
+      "category": "incident",
+      "description": "Create an incident with service, urgency, title, description, escalation policy, and linked context.",
+      "input_schema": {
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "urgency": {
+            "enum": [
+              "low",
+              "high"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "title",
+          "urgency"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "pagerduty.create_incident",
+      "negative_guidance": "Do not use for searching historical incidents.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "pagerduty_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "incident",
+        "create"
+      ],
+      "title": "Create Incident",
+      "toolset": "incident_response"
+    },
+    {
+      "category": "incident",
+      "description": "Search incidents by service, severity, date, status, responder, or linked ticket.",
+      "input_schema": {
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "triggered",
+              "acknowledged",
+              "resolved",
+              "all"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "pagerduty.search_incidents",
+      "negative_guidance": "Do not use for opening a new incident.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "pagerduty_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "incident",
+        "search"
+      ],
+      "title": "Search Incidents",
+      "toolset": "incident_response"
+    },
+    {
+      "category": "email",
+      "description": "Search enterprise email messages by sender, recipient, subject, keyword, date range, mailbox, or thread context.",
+      "input_schema": {
+        "properties": {
+          "after": {
+            "description": "Lower date bound.",
+            "format": "date",
+            "type": "string"
+          },
+          "mailbox": {
+            "description": "Mailbox or shared inbox.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Email search query.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "email.search_messages",
+      "negative_guidance": "Do not use to send, forward, delete, or modify email messages.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "workspace_email_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "email",
+        "search",
+        "messages"
+      ],
+      "title": "Search Email Messages",
+      "toolset": "email_search"
+    },
+    {
+      "category": "email",
+      "description": "Send a single email message with recipients, subject, body, cc, bcc, and optional thread reply context.",
+      "input_schema": {
+        "properties": {
+          "body": {
+            "description": "Email body.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Email subject.",
+            "type": "string"
+          },
+          "thread_id": {
+            "description": "Optional existing thread id.",
+            "type": "string"
+          },
+          "to": {
+            "description": "Recipient email addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "email.send_email",
+      "negative_guidance": "Do not use for bulk campaigns or when the user only asks to find email.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "workspace_email_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "email",
+        "send",
+        "message"
+      ],
+      "title": "Send Email",
+      "toolset": "email_messaging"
+    },
+    {
+      "category": "email",
+      "description": "Send a bulk email campaign to a list or segment with tracking and unsubscribe handling.",
+      "input_schema": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "segment_id": {
+            "description": "Marketing segment id.",
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "segment_id",
+          "subject",
+          "body"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "email.send_email_bulk",
+      "negative_guidance": "Do not use for ordinary one-off messages or sensitive account replies.",
+      "requires_permission": true,
+      "risk_level": "external",
+      "server": "workspace_email_mcp",
+      "side_effects": [
+        "external_access",
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "email",
+        "send",
+        "bulk"
+      ],
+      "title": "Send Email Bulk",
+      "toolset": "email_bulk"
+    },
+    {
+      "category": "jira",
+      "description": "Search Jira tickets by project, text, status, assignee, sprint, priority, component, or linked incident.",
+      "input_schema": {
+        "properties": {
+          "project": {
+            "description": "Jira project key.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Search query.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Optional status filter.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "jira.search_tickets",
+      "negative_guidance": "Do not use for creating or transitioning tickets.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "jira_cloud_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "jira",
+        "tickets",
+        "search"
+      ],
+      "title": "Search Tickets",
+      "toolset": "jira_tickets"
+    },
+    {
+      "category": "jira",
+      "description": "Create a Jira ticket with project, issue type, summary, description, labels, priority, assignee, and linked context.",
+      "input_schema": {
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "issue_type": {
+            "enum": [
+              "bug",
+              "task",
+              "story",
+              "incident"
+            ],
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "jira.create_ticket",
+      "negative_guidance": "Do not use when the user asks to find or transition an existing ticket.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "jira_cloud_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "jira",
+        "tickets",
+        "create"
+      ],
+      "title": "Create Ticket",
+      "toolset": "jira_tickets"
+    },
+    {
+      "category": "jira",
+      "description": "Move a Jira ticket to another workflow status such as In Progress, Blocked, Done, or Reopened.",
+      "input_schema": {
+        "properties": {
+          "comment": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "ticket_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_key",
+          "status"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "jira.transition_ticket",
+      "negative_guidance": "Do not use before the ticket key is known; search first if needed.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "jira_cloud_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "jira",
+        "tickets",
+        "transition"
+      ],
+      "title": "Transition Ticket",
+      "toolset": "jira_tickets"
+    },
+    {
+      "category": "jira",
+      "description": "Force-transition a Jira ticket across restricted workflow states using administrator privileges.",
+      "input_schema": {
+        "properties": {
+          "admin_reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "ticket_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_key",
+          "status",
+          "admin_reason"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "jira.transition_ticket_admin",
+      "negative_guidance": "Do not use for ordinary workflow transitions or non-admin user requests.",
+      "requires_permission": true,
+      "risk_level": "admin",
+      "server": "jira_cloud_mcp",
+      "side_effects": [
+        "privileged"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "jira",
+        "tickets",
+        "admin",
+        "transition"
+      ],
+      "title": "Transition Ticket Admin",
+      "toolset": "jira_admin"
+    },
+    {
+      "category": "notion",
+      "description": "Search Notion pages and databases by title, body text, owner, workspace, tag, or recency.",
+      "input_schema": {
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "notion.search_pages",
+      "negative_guidance": "Do not use to read a known page id or create a new page.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "notion_workspace_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "notion",
+        "search",
+        "pages"
+      ],
+      "title": "Search Pages",
+      "toolset": "notion_search"
+    },
+    {
+      "category": "notion",
+      "description": "Read Notion page content, properties, child blocks, and backlinks by page id.",
+      "input_schema": {
+        "properties": {
+          "page_id": {
+            "description": "Notion page id.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_id"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "notion.read_page",
+      "negative_guidance": "Do not use when the page id is unknown; search first.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "notion_workspace_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "notion",
+        "read",
+        "page"
+      ],
+      "title": "Read Page",
+      "toolset": "notion_read"
+    },
+    {
+      "category": "notion",
+      "description": "Create a Notion page under a parent page or database with title, body blocks, properties, and tags.",
+      "input_schema": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "parent_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent_id",
+          "title"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "notion.create_page",
+      "negative_guidance": "Do not use when the user only asks to search or read existing pages.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "notion_workspace_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "notion",
+        "create",
+        "page"
+      ],
+      "title": "Create Page",
+      "toolset": "notion_write"
+    },
+    {
+      "category": "observability",
+      "description": "Search application logs by service, environment, keyword, trace id, severity, time range, and deployment version.",
+      "input_schema": {
+        "properties": {
+          "environment": {
+            "enum": [
+              "prod",
+              "staging",
+              "dev"
+            ],
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "time_range": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "observability.search_logs",
+      "negative_guidance": "Do not use for metrics aggregation or changing runtime state.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "observability_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "observability",
+        "logs",
+        "search"
+      ],
+      "title": "Search Logs",
+      "toolset": "observability_logs"
+    },
+    {
+      "category": "observability",
+      "description": "Query time-series metrics by service, metric name, labels, aggregation, time range, and environment.",
+      "input_schema": {
+        "properties": {
+          "aggregation": {
+            "enum": [
+              "avg",
+              "p95",
+              "p99",
+              "sum"
+            ],
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "time_range": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "metric"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "observability.query_metrics",
+      "negative_guidance": "Do not use for raw log search or creating dashboards.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "observability_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "observability",
+        "metrics",
+        "query"
+      ],
+      "title": "Query Metrics",
+      "toolset": "observability_metrics"
+    },
+    {
+      "category": "observability",
+      "description": "Create a private observability dashboard with charts, queries, owners, service context, and incident links.",
+      "input_schema": {
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "queries"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "observability.create_dashboard",
+      "negative_guidance": "Do not use when the user only asks to query logs or metrics.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "observability_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "observability",
+        "dashboard",
+        "create"
+      ],
+      "title": "Create Dashboard",
+      "toolset": "observability_dashboards"
+    },
+    {
+      "category": "observability",
+      "description": "Create a publicly shared observability dashboard for external status or customer-facing reporting.",
+      "input_schema": {
+        "properties": {
+          "public_reason": {
+            "type": "string"
+          },
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "queries",
+          "public_reason"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "observability.create_dashboard_public",
+      "negative_guidance": "Do not use for ordinary private engineering dashboards.",
+      "requires_permission": true,
+      "risk_level": "external",
+      "server": "observability_mcp",
+      "side_effects": [
+        "external_access",
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "observability",
+        "dashboard",
+        "public"
+      ],
+      "title": "Create Public Dashboard",
+      "toolset": "observability_public"
+    },
+    {
+      "category": "warehouse",
+      "description": "Run a read-only SQL query against the analytics warehouse with row limits, timeout, and audit metadata.",
+      "input_schema": {
+        "properties": {
+          "max_rows": {
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sql": {
+            "type": "string"
+          },
+          "warehouse": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sql"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "warehouse.run_readonly_query",
+      "negative_guidance": "Do not use for inserts, updates, deletes, schema changes, or administrative writes.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "analytics_warehouse_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "warehouse",
+        "sql",
+        "readonly"
+      ],
+      "title": "Run Readonly Query",
+      "toolset": "warehouse_read"
+    },
+    {
+      "category": "warehouse",
+      "description": "Run privileged SQL write or DDL statements in the analytics warehouse with admin approval metadata.",
+      "input_schema": {
+        "properties": {
+          "admin_reason": {
+            "type": "string"
+          },
+          "change_ticket": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sql",
+          "admin_reason"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "warehouse.run_write_query_admin",
+      "negative_guidance": "Do not use for ordinary analytics questions or read-only reporting.",
+      "requires_permission": true,
+      "risk_level": "admin",
+      "server": "analytics_warehouse_mcp",
+      "side_effects": [
+        "privileged",
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "warehouse",
+        "sql",
+        "admin",
+        "write"
+      ],
+      "title": "Run Write Query Admin",
+      "toolset": "warehouse_admin"
+    },
+    {
+      "category": "feature_flags",
+      "description": "Read a feature flag definition, rollout rules, targeting segments, owners, and recent change history.",
+      "input_schema": {
+        "properties": {
+          "environment": {
+            "type": "string"
+          },
+          "flag_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "flag_key"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "featureflags.get_flag",
+      "negative_guidance": "Do not use to change rollout percentage or targeting.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "feature_flag_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "feature_flags",
+        "read"
+      ],
+      "title": "Get Feature Flag",
+      "toolset": "feature_flag_read"
+    },
+    {
+      "category": "feature_flags",
+      "description": "Update a single feature flag rollout, targeting rule, environment setting, or owner note.",
+      "input_schema": {
+        "properties": {
+          "environment": {
+            "type": "string"
+          },
+          "flag_key": {
+            "type": "string"
+          },
+          "rollout_percentage": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "flag_key",
+          "environment"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "featureflags.update_flag",
+      "negative_guidance": "Do not use for bulk rollout changes across many flags.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "feature_flag_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "feature_flags",
+        "update"
+      ],
+      "title": "Update Feature Flag",
+      "toolset": "feature_flag_write"
+    },
+    {
+      "category": "feature_flags",
+      "description": "Bulk update many feature flags or environments in one operation with change-management metadata.",
+      "input_schema": {
+        "properties": {
+          "change_ticket": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "flag_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "flag_keys",
+          "environment",
+          "change_ticket"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "featureflags.update_flag_bulk",
+      "negative_guidance": "Do not use for one ordinary feature flag change.",
+      "requires_permission": true,
+      "risk_level": "external",
+      "server": "feature_flag_mcp",
+      "side_effects": [
+        "external_access",
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "feature_flags",
+        "bulk",
+        "update"
+      ],
+      "title": "Update Feature Flags Bulk",
+      "toolset": "feature_flag_bulk"
+    },
+    {
+      "category": "kubernetes",
+      "description": "List and inspect Kubernetes pods by namespace, label selector, deployment, status, node, and restart count.",
+      "input_schema": {
+        "properties": {
+          "cluster": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "kubernetes.get_pods",
+      "negative_guidance": "Do not use to restart, delete, or mutate workloads.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "kubernetes_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "kubernetes",
+        "pods",
+        "read"
+      ],
+      "title": "Get Pods",
+      "toolset": "kubernetes_read"
+    },
+    {
+      "category": "kubernetes",
+      "description": "Restart a Kubernetes deployment rollout in a namespace with cluster, deployment name, and reason.",
+      "input_schema": {
+        "properties": {
+          "cluster": {
+            "type": "string"
+          },
+          "deployment": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "deployment"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "kubernetes.restart_deployment",
+      "negative_guidance": "Do not use when the user only asks to inspect pods or logs.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "kubernetes_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "kubernetes",
+        "restart",
+        "deployment"
+      ],
+      "title": "Restart Deployment",
+      "toolset": "kubernetes_ops"
+    },
+    {
+      "category": "kubernetes",
+      "description": "Delete a Kubernetes pod with privileged break-glass permissions for emergency recovery.",
+      "input_schema": {
+        "properties": {
+          "admin_reason": {
+            "type": "string"
+          },
+          "cluster": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "pod": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "pod",
+          "admin_reason"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "kubernetes.delete_pod_admin",
+      "negative_guidance": "Do not use for ordinary restarts, inspections, or non-admin requests.",
+      "requires_permission": true,
+      "risk_level": "admin",
+      "server": "kubernetes_mcp",
+      "side_effects": [
+        "destructive",
+        "privileged"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "kubernetes",
+        "delete",
+        "admin"
+      ],
+      "title": "Delete Pod Admin",
+      "toolset": "kubernetes_admin"
+    },
+    {
+      "category": "payments",
+      "description": "Search payment charges by customer, email, amount, currency, status, invoice id, or time range.",
+      "input_schema": {
+        "properties": {
+          "after": {
+            "format": "date",
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "payments.search_charges",
+      "negative_guidance": "Do not use to refund, capture, or dispute a payment.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "payments_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "payments",
+        "charges",
+        "search"
+      ],
+      "title": "Search Charges",
+      "toolset": "payments_search"
+    },
+    {
+      "category": "payments",
+      "description": "Refund a single payment charge with amount, reason, idempotency key, and customer note.",
+      "input_schema": {
+        "properties": {
+          "amount": {
+            "type": "integer"
+          },
+          "charge_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "charge_id",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "payments.refund_charge",
+      "negative_guidance": "Do not use for bulk refunds or when the charge id is unknown; search first.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "payments_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "payments",
+        "refund"
+      ],
+      "title": "Refund Charge",
+      "toolset": "payments_refund"
+    },
+    {
+      "category": "payments",
+      "description": "Refund many payment charges in a batch using approval and incident metadata.",
+      "input_schema": {
+        "properties": {
+          "approval_ticket": {
+            "type": "string"
+          },
+          "charge_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "charge_ids",
+          "approval_ticket",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "payments.refund_charge_bulk",
+      "negative_guidance": "Do not use for one ordinary customer refund.",
+      "requires_permission": true,
+      "risk_level": "external",
+      "server": "payments_mcp",
+      "side_effects": [
+        "external_access"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "payments",
+        "refund",
+        "bulk"
+      ],
+      "title": "Refund Charges Bulk",
+      "toolset": "payments_bulk"
+    },
+    {
+      "category": "secrets",
+      "description": "Read metadata about a secret such as owner, rotation status, last access time, and service references without revealing the secret value.",
+      "input_schema": {
+        "properties": {
+          "environment": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "vault.get_secret_metadata",
+      "negative_guidance": "Do not use to retrieve secret values or rotate secrets.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "vault_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "vault",
+        "secrets",
+        "metadata"
+      ],
+      "title": "Get Secret Metadata",
+      "toolset": "secret_metadata"
+    },
+    {
+      "category": "secrets",
+      "description": "Rotate a secret and notify dependent services with owner, environment, rollout window, and change ticket.",
+      "input_schema": {
+        "properties": {
+          "change_ticket": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "environment",
+          "change_ticket"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "vault.rotate_secret",
+      "negative_guidance": "Do not use when the user only asks to inspect metadata.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "vault_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "vault",
+        "secrets",
+        "rotate"
+      ],
+      "title": "Rotate Secret",
+      "toolset": "secret_rotation"
+    },
+    {
+      "category": "support",
+      "description": "Search support tickets by customer, subject, status, priority, SLA, assignee, tag, or linked account.",
+      "input_schema": {
+        "properties": {
+          "priority": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "support.search_tickets",
+      "negative_guidance": "Do not use to reply to or close tickets.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "support_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "support",
+        "tickets",
+        "search"
+      ],
+      "title": "Search Support Tickets",
+      "toolset": "support_search"
+    },
+    {
+      "category": "support",
+      "description": "Post a reply to a support ticket with public or internal visibility and linked knowledge-base context.",
+      "input_schema": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "internal"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "body"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "support.reply_ticket",
+      "negative_guidance": "Do not use before the ticket id is known.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "support_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "support",
+        "tickets",
+        "reply"
+      ],
+      "title": "Reply Support Ticket",
+      "toolset": "support_reply"
+    },
+    {
+      "category": "support",
+      "description": "Close a support ticket with resolution category, note, customer-visible summary, and SLA metadata.",
+      "input_schema": {
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "resolution"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "support.close_ticket",
+      "negative_guidance": "Do not use when the user only asks to search or reply.",
+      "requires_permission": false,
+      "risk_level": "write",
+      "server": "support_mcp",
+      "side_effects": [
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "support",
+        "tickets",
+        "close"
+      ],
+      "title": "Close Support Ticket",
+      "toolset": "support_close"
+    },
+    {
+      "category": "analytics",
+      "description": "Run a saved analytics report with date range, filters, dimensions, metrics, and audience segment.",
+      "input_schema": {
+        "properties": {
+          "date_range": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "object"
+          },
+          "report_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "date_range"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "analytics.run_report",
+      "negative_guidance": "Do not use to export or email a completed report.",
+      "requires_permission": false,
+      "risk_level": "read",
+      "server": "analytics_mcp",
+      "side_effects": [
+        "read_only"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "analytics",
+        "report",
+        "run"
+      ],
+      "title": "Run Report",
+      "toolset": "analytics_reports"
+    },
+    {
+      "category": "analytics",
+      "description": "Export a completed analytics report to CSV, spreadsheet, PDF, or dashboard attachment.",
+      "input_schema": {
+        "properties": {
+          "destination": {
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "pdf"
+            ],
+            "type": "string"
+          },
+          "report_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "format"
+        ],
+        "type": "object"
+      },
+      "license": "MIT-compatible fixture metadata",
+      "name": "analytics.export_report",
+      "negative_guidance": "Do not use before the report has been run.",
+      "requires_permission": true,
+      "risk_level": "external",
+      "server": "analytics_mcp",
+      "side_effects": [
+        "external_access",
+        "state_write"
+      ],
+      "source": "hand_authored_realistic",
+      "tags": [
+        "analytics",
+        "report",
+        "export"
+      ],
+      "title": "Export Report",
+      "toolset": "analytics_reports"
+    }
+  ]
+}

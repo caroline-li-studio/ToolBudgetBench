@@ -1,0 +1,584 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{times}
+
+\title{ToolBudgetBench: Evaluating Tool Context Budget Allocation for LLM Agents}
+\author{ToolBudgetBench Contributors}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+LLM agents increasingly operate over large registries of tools exposed through
+function-calling APIs and the Model Context Protocol (MCP). Exposing every tool
+is simple, but tool names, descriptions, and input schemas consume context
+budget and can introduce confusing or low-quality tool candidates. We introduce
+ToolBudgetBench, a benchmark and diagnostic harness for measuring how registry
+size, schema-token budget, description quality, and staged tool disclosure
+affect agent reliability. ToolBudgetBench provides deterministic
+semi-synthetic MCP-style registries, tasks with typed ground-truth provenance,
+nineteen harness exposure strategies, ToolLint description diagnostics, an
+optional OpenAI-compatible agent adapter, and metrics that separate gold-tool
+exposure failures from downstream tool-selection, argument, forbidden-tool,
+policy-violation, missing-confirmation, and execution-style failures. In a five-seed v1
+deterministic-proxy suite with 120 tasks per seed and registry sizes from 20 to
+200 tools, exposing all tools preserved gold-tool recall but increased average
+schema tokens from 2,096 to 22,460 and reduced task success from 0.567 to
+0.265. Compact exposure strategies reduced schema-token cost by more than an
+order of magnitude; in the proxy suite, the refreshed adaptive context portfolio reached
+0.727 success at 200 tools with 444 average schema tokens, while
+compressed-description top-k reached 0.397 success with 452 average schema
+tokens. These results are proxy-sensitive because the proxy is lexical and
+should be validated with larger model-backed runs. A controlled smell-rate sweep
+further shows that higher description-smell injection reduces top-k success at
+200 tools. Finally, a small GPT-backed validation slice using an
+OpenAI-compatible Responses API confirms that the evaluation path runs with a
+real model and that failures split into missing exposure and similar-tool
+confusion, but it is too small to rank strategies generally. The results
+support treating tool exposure as a measurable harness-level context-budget
+allocation problem while keeping evidence levels explicit. We also include a
+hand-authored realistic MCP-style smoke slice with server/toolset
+metadata, sibling tools, cross-toolset tasks, multi-path alternatives,
+forbidden-tool labels, risk and permission metadata, confirmation-gated writes,
+argument checks, and grouped reports; this slice
+improves ecological validity but is not claimed as a public benchmark.
+\end{abstract}
+
+\section{Introduction}
+
+Tool-using agents are moving from small fixed function lists toward large and
+dynamic tool ecosystems. MCP gives servers a standard way to expose tool names,
+descriptions, annotations, and input schemas to clients and models
+\cite{mcp-tools}. This standardization makes tool registries easier to compose,
+but it also turns tool exposure into a context-engineering decision: a harness
+must decide which tools, and how much tool documentation, the model sees before
+it acts.
+
+The naive policy is to expose every available tool schema. That policy maximizes
+availability, but it can spend large amounts of context and present many
+near-duplicate or irrelevant candidates. Retrieval and active-discovery systems
+such as RAG-MCP and MCP-Zero address related prompt-bloat and discovery
+problems \cite{ragmcp,mcpzero}. Recent work also studies how many tools an
+agent should see and proposes chance-corrected shortlist metrics
+\cite{howmanytools}. ToolBudgetBench is complementary: it evaluates the
+harness policy that allocates tool-context budget before model action.
+
+This paper makes three contributions. First, we define a reproducible
+MCP-style benchmark for varying registry size, tool exposure policy, and
+schema-token cost. Second, we provide ToolLint, a heuristic diagnostic layer for
+description and schema-quality smells that can be used both for reporting and
+as an intervention. Third, we report deterministic-proxy experiments that
+separate exposure failure (\emph{the gold tool was not shown}) from selection
+failure (\emph{the gold tool was shown but a wrong tool was selected}) and
+parameter and local state-execution failures in realistic fixtures.
+
+\section{Related Work}
+
+\paragraph{Tool-use benchmarks.}
+ToolLLM/ToolBench introduced large-scale tool-use supervision over real-world
+APIs \cite{toolllm}. API-Bank evaluates tool-augmented LLM behavior in
+simulated API environments \cite{apibank}. BFCL evaluates function calling and
+agentic tool use across a broad set of executable functions \cite{bfcl}, while
+tau-bench evaluates tool-agent-user interaction in realistic domains
+\cite{taubench}. These benchmarks primarily measure model or agent capability.
+ToolBudgetBench instead varies the harness policy that chooses the visible tool
+context.
+
+\paragraph{MCP retrieval, discovery, and dynamic toolsets.}
+RAG-MCP retrieves relevant MCP tools to reduce prompt bloat \cite{ragmcp}.
+MCP-Zero frames tool use as active discovery rather than complete upfront
+exposure \cite{mcpzero}. GitHub Copilot's public discussion of dynamic toolsets
+shows that production coding agents also benefit from exposing fewer tools when
+the full set is unnecessary \cite{copilot-dynamic-toolsets}. ToolBudgetBench
+turns these engineering intuitions into controlled strategy-level comparisons.
+
+\paragraph{Tool shortlist quality and documentation quality.}
+The question of how many tools an agent should see has been studied with
+chance-corrected metrics for shortlist quality \cite{howmanytools}.
+Tool-DE shows that under-documented tools can harm retrieval and that simple
+document expansion can improve it \cite{toolde}. ToolBudgetBench includes both
+shortlist metrics and documentation smells, then reports whether failures come
+from retrieval/exposure or from selection among exposed tools.
+
+\section{Problem Formulation and Benchmark Design}
+
+Each benchmark run consists of a query $q$, a tool registry $T$, a context
+budget implied by the strategy, a harness exposure strategy $S$, exposed tool
+context $E = S(q,T)$, an agent-selected tool-call sequence, and an evaluation
+against a gold tool sequence. The central object of study is the harness policy
+that chooses $E$, not a new router architecture.
+
+Tools are represented as MCP-style specifications with a name, category, title,
+natural-language description, JSON-like input schema, optional negative
+guidance, tags, risk level, side-effect labels, and a permission-required flag.
+Tasks contain a natural-language query, a task kind, a gold
+tool sequence, an expected result, ground-truth provenance, and optional
+acceptable tool sequences, forbidden tools, and confirmation requirements. The controlled generator creates eight domains:
+calendar, email, files, issues, CRM, finance, analytics, and support.
+Registries contain canonical tools plus suffix variants such as \texttt{bulk},
+\texttt{admin}, \texttt{external}, \texttt{legacy}, \texttt{fast}, and
+\texttt{safe}. Some variants intentionally include description smells.
+
+Tasks cover four cases: single-tool requests, two-tool chains,
+ambiguous-similar requests that ask for the ordinary non-admin/non-legacy tool,
+and irrelevant-distractor requests. Queries use aliases and paraphrases so that
+lexical matching is useful but not perfect. The main controlled runs use
+\texttt{synthetic\_generator} gold labels. The repository also includes small
+\texttt{human\_verified}, \texttt{execution\_verified}, and
+\texttt{execution\_verified\_realistic} slices, plus public benchmark adapter
+skeletons, but those slices are not merged into the main synthetic result
+tables. The realistic slice is hand-authored and license-safe; it contains
+GitHub-, Slack-, Calendar-, Docs-, CRM-, PagerDuty-, Kubernetes-, payments-,
+observability-, warehouse-, Vault-, Notion-, Jira-, and support-style tools
+with server and toolset metadata, confusable sibling tools, multi-step and
+cross-toolset tasks, expected argument checks, and local stateful execution
+checks. It also includes state-equivalent alternative trajectories and
+machine-readable forbidden-tool labels for admin, bulk, destructive, external,
+or public-facing tools that should not be called for ordinary requests. It also
+marks 22 state-changing tasks as requiring an explicit confirmation argument.
+This lightweight confirmation gate is used to detect missing approval signals
+separately from tool-selection and execution failures. It is
+used as a smoke test for more realistic harness behavior, not as a public
+benchmark.
+
+ToolBudgetBench evaluates nineteen harness exposure strategies. \texttt{all\_tools}
+exposes every full schema. \texttt{semantic\_top\_k} uses dependency-free
+TF-IDF retrieval over tool text. \texttt{linted\_top\_k} first normalizes
+descriptions with ToolLint cleanup and then retrieves top-k tools.
+\texttt{toolset\_only} selects likely toolsets first, then exposes tools in
+those groups.
+\texttt{category\_first\_routing} selects likely categories first, then
+retrieves within them. \texttt{negative\_filtered\_top\_k} applies narrow
+negative-guidance filters before retrieval. \texttt{dynamic\_k} varies the
+number of exposed tools based on retrieval confidence and ambiguity.
+\texttt{compressed\_description\_top\_k} exposes compact description/schema
+surrogates. \texttt{progressive\_disclosure} exposes compact index entries,
+then expands only candidate schemas.
+\texttt{progressive\_disclosure\_repair} adds a bounded repair round that can
+expose missing required toolsets, sibling tools, or low-confidence alternatives,
+and records the repair trigger and added schema-token cost.
+\texttt{budgeted\_toolset\_risk\_routing} ranks by likely toolset, schema
+cues, action cues, and risk metadata. \texttt{plan\_guided\_context\_routing}
+decomposes the query into likely tool-use steps and exposes step-annotated
+schemas. \texttt{hybrid\_plan\_compress\_routing} adds compressed semantic
+fallback tools to plan-guided exposure. \texttt{adaptive\_context\_portfolio}
+chooses compressed, contrastive, sequence-aware, risk-aware, or plan-guided
+exposure based on query features. \texttt{contrastive\_sibling\_routing}
+suppresses unrequested admin, bulk, external, legacy, public, fast, safe, or
+versioned sibling tools and adds short contrastive guidance. \texttt{sequence\_aware\_routing}
+marks explicit multi-step tasks with ordered step annotations so first-step
+tools are favored before later-step tools.
+\texttt{oracle\_toolset} is an upper bound for perfect toolset routing, while
+\texttt{oracle\_top\_k} is an upper-bound policy that always includes gold
+tools, and \texttt{random\_top\_k} is a lower-bound control. These strategies
+are baselines for measuring tool-context allocation, not claims of
+state-of-the-art retrieval.
+
+We report task success, acceptable-sequence success, gold-tool recall in the
+exposed set, first-tool correctness, wrong-call rate, approximate schema
+tokens, approximate prompt tokens, latency, estimated API cost when using an
+LLM-backed agent, argument success, execution success where available, toolset
+recall for realistic tasks, forbidden-call rate for tasks with safety labels,
+policy-violation rate for selected tools whose risk exceeds task need,
+permission-exposure rate for exposed permission-requiring tools,
+confirmation-missing rate for confirmation-gated tasks, and chance-corrected
+selectivity. Failed runs are labeled by exposure failure, missing selection,
+wrong first tool, wrong sequence, forbidden or policy-violating call, missing
+confirmation, bad arguments, or execution mismatch. This split is central: it
+distinguishes a harness exposure failure from a downstream agent selection or
+tool-use failure.
+The artifact writer also emits Wilson 95\% confidence intervals for success
+rates and same-task paired comparisons against \texttt{all\_tools}; we use
+these as uncertainty and tradeoff diagnostics rather than as broad
+significance claims. Repair runs additionally emit trigger-level diagnostics so
+adaptive disclosure can be audited by cause and context cost.
+
+\section{Tool Description Diagnostics}
+
+ToolLint detects eight smell families: descriptions that are too short or too
+long, missing negative guidance, prompt-injection-like text, missing parameter
+descriptions, missing parameter constraints, high schema cost with low
+description signal, and semantic overlap between related tools. It also
+provides conservative description normalization for the
+\texttt{linted\_top\_k} baseline. ToolLint is heuristic; the paper treats it
+as a diagnostic layer and experimental variable, not as a validated
+documentation-quality model.
+
+\section{Experiments}
+
+\paragraph{Configuration.}
+The main v1 experiment suite uses seeds 13, 17, 23, 29, and 31, with 120
+generated tasks per seed, a 200-tool registry, tool-count slices of 20, 50, 100,
+and 200, top-k of 8, and the deterministic proxy agent. The proxy agent chooses
+tools from the exposed set using the same TF-IDF ranking machinery, selecting
+one call for single-tool tasks and two calls for two-tool chains. This proxy is
+useful for continuous integration and for isolating harness effects, but it is
+not evidence about frontier LLM behavior. The repository also provides an
+optional OpenAI-compatible agent adapter for small validation runs. Suite
+artifacts are written under \texttt{artifacts/suite/}; the seed-13 detailed run
+remains under \texttt{artifacts/final/}. Smaller registry slices skip tasks
+whose gold tools are absent from the slice.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+Tools & Strategy & Success & Std & Recall & Policy & Perm. & Schema Tokens \\
+\midrule
+20 & all\_tools & 0.567 & 0.068 & 1.000 & 0.013 & 0.050 & 2,096 \\
+20 & semantic\_top\_k & 0.548 & 0.089 & 0.991 & 0.016 & 0.031 & 836 \\
+20 & dynamic\_k & 0.557 & 0.071 & 1.000 & 0.016 & 0.029 & 1,195 \\
+20 & compressed & 0.521 & 0.077 & 0.991 & 0.000 & 0.031 & 438 \\
+20 & contrastive & 0.751 & 0.059 & 0.932 & 0.000 & 0.007 & 677 \\
+20 & adaptive & 0.684 & 0.070 & 0.960 & 0.000 & 0.019 & 455 \\
+20 & progressive & 0.535 & 0.086 & 0.985 & 0.016 & 0.040 & 628 \\
+200 & all\_tools & 0.265 & 0.050 & 1.000 & 0.365 & 0.393 & 22,460 \\
+200 & semantic\_top\_k & 0.080 & 0.036 & 0.739 & 0.483 & 0.413 & 908 \\
+200 & dynamic\_k & 0.080 & 0.040 & 0.806 & 0.488 & 0.413 & 1,361 \\
+200 & compressed & 0.397 & 0.035 & 0.739 & 0.262 & 0.413 & 452 \\
+200 & sequence-aware & 0.650 & 0.017 & 0.913 & 0.000 & 0.011 & 658 \\
+200 & adaptive & 0.727 & 0.035 & 0.825 & 0.020 & 0.206 & 444 \\
+200 & progressive & 0.080 & 0.046 & 0.472 & 0.507 & 0.455 & 723 \\
+\bottomrule
+\end{tabular}
+\caption{Selected five-seed deterministic-proxy v1 results from
+\texttt{multi\_seed\_summary.csv}. Policy is policy-violation rate and Perm.
+is permission-exposure rate. Success and schema tokens are mean values; Std is
+population standard deviation of task success across seeds.}
+\label{tab:main-results}
+\end{table}
+
+\paragraph{Registry size.}
+Table~\ref{tab:main-results} shows that larger registries make the proxy task
+harder even when the gold tool is always exposed. With \texttt{all\_tools},
+gold recall remains 1.000 at every registry size, but mean success drops from
+0.567 at 20 tools to 0.265 at 200 tools, while average schema tokens increase
+from 2,096 to 22,460. The seed-13 detailed run shows the top failure for
+\texttt{all\_tools} shifting to \texttt{wrong\_first\_tool} at 100 and 200
+tools, indicating a selection problem rather than a retrieval/exposure miss.
+
+\paragraph{Exposure strategy.}
+Under a top-k budget, semantic retrieval spends far fewer schema tokens than
+\texttt{all\_tools}. At 200 tools, \texttt{semantic\_top\_k} uses 908 average
+schema tokens, compared with 22,460 for \texttt{all\_tools}, but its mean gold
+recall is 0.739 and mean success is 0.080. Progressive disclosure is cheaper in
+full-schema tokens, using 723 schema tokens at 200 tools, but misses more gold
+tools. \texttt{dynamic\_k} increases recall to 0.806 at 200 tools but spends
+1,361 schema tokens and reaches only 0.080 success. The
+\texttt{oracle\_top\_k} condition clarifies that exposure alone does not solve
+the problem: at 200 tools, it has 1.000 gold recall but only 0.085 mean
+success because the proxy frequently selects a wrong first tool among exposed
+candidates.
+
+The refreshed \texttt{adaptive\_context\_portfolio} is the strongest broad
+non-oracle deterministic strategy in this suite. At 200 tools it reaches 0.727
+mean success with 444 average schema tokens, compared with 0.397 success and
+452 schema tokens for \texttt{compressed\_description\_top\_k}, and 0.265
+success and 22,460 schema tokens for \texttt{all\_tools}. The portfolio is
+not a learned router; it combines simple query-feature routing with compressed
+descriptions, contrastive sibling filtering, sequence-aware step annotations,
+and risk-aware/toolset-aware exposure. This is promising as a harness
+intervention, but it is also proxy-sensitive because the deterministic agent is
+lexical and can benefit from explicit ordering and contrastive text. We
+therefore treat the result as a strong deterministic benchmark finding that
+requires larger OpenAI-compatible validation before making broader model
+claims.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Tools & Pareto Strategy & Success & Schema Tokens & Gold Recall \\
+\midrule
+20 & plan-guided & 0.793 & 266 & 0.931 \\
+20 & contrastive & 0.828 & 584 & 0.966 \\
+50 & plan-guided & 0.575 & 265 & 0.804 \\
+50 & adaptive & 0.717 & 428 & 0.925 \\
+100 & plan-guided & 0.483 & 276 & 0.683 \\
+100 & adaptive & 0.725 & 435 & 0.863 \\
+200 & plan-guided & 0.333 & 293 & 0.500 \\
+200 & adaptive & 0.700 & 438 & 0.829 \\
+\bottomrule
+\end{tabular}
+\caption{Seed-13 success/schema-token Pareto points from
+\texttt{artifacts/final/pareto\_frontier.csv}. The refreshed portfolio changes
+the seed-13 frontier at larger registry sizes, but this should be interpreted
+as deterministic-proxy evidence rather than a final LLM-agent result.}
+\label{tab:pareto}
+\end{table}
+
+\paragraph{Description diagnostics.}
+The generated 200-tool registry contains 406 semantic-overlap issues affecting
+195 tools, 74 missing-parameter-description issues affecting 16 tools, 18 long
+descriptions, 13 prompt-injection-like descriptions, 10 missing-negative-
+guidance issues, and 9 short descriptions. In the descriptive association
+table, wrong-selected tools with semantic-overlap issues appear in 1,785
+wrong-first or gold-not-exposed records; among these records, 0.648 are
+\texttt{wrong\_first\_tool} failures. This does not prove that overlap causes
+failure, because the generator intentionally creates many overlapping variants,
+but it gives ToolLint a concrete audit surface for future ablations.
+
+We also ran a controlled smell-rate sweep over rates 0.0, 0.35, and 0.7 using
+the same structural seeds. At 200 tools, \texttt{semantic\_top\_k} success falls
+from 0.188 at smell rate 0.0 to 0.045 at smell rate 0.7, while wrong-call rate
+rises from 0.734 to 0.916 and policy-violation rate rises from 0.395 to
+0.592. \texttt{linted\_top\_k} follows the same pattern
+(0.190 to 0.045 success), so the current conservative normalization is not
+sufficient to erase the effect of noisy descriptions.
+
+\paragraph{Small GPT-backed validation slice.}
+To verify that the benchmark path is not limited to the deterministic proxy, we
+also ran a small OpenAI-compatible validation slice with a GPT-backed agent
+using the Responses API with response storage disabled. Each API call was logged incrementally to
+\texttt{events.jsonl} and each completed record to \texttt{runs.jsonl}, so an
+upstream interruption could not erase earlier records. The 50-tool slice
+contains 40 records: 8 tasks crossed with \texttt{all\_tools},
+\texttt{semantic\_top\_k}, \texttt{progressive\_disclosure},
+\texttt{dynamic\_k}, and \texttt{compressed\_description\_top\_k}. The 200-tool
+slice contains 20 records: 4 tasks crossed with the same five strategies.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Tools & Strategy & N & Success & Schema Tokens \\
+\midrule
+50 & all\_tools & 8 & 1.000 & 4,826 \\
+50 & semantic\_top\_k & 8 & 1.000 & 803 \\
+50 & compressed & 8 & 1.000 & 373 \\
+50 & progressive & 8 & 0.750 & 624 \\
+200 & all\_tools & 4 & 1.000 & 21,070 \\
+200 & semantic\_top\_k & 4 & 0.750 & 864 \\
+200 & dynamic\_k & 4 & 0.750 & 1,349 \\
+200 & compressed & 4 & 1.000 & 381 \\
+200 & progressive & 4 & 0.500 & 644 \\
+\bottomrule
+\end{tabular}
+\caption{Small GPT-backed validation slice from
+\texttt{artifacts/llm\_incremental\_gpt55/} and
+\texttt{artifacts/llm\_incremental\_gpt55\_200/}. This table verifies the
+model-backed evaluation path and illustrates failure types, but the sample is
+too small for general strategy ranking.}
+\label{tab:llm-slice}
+\end{table}
+
+In this slice, the schema-token tradeoff remains large: at 200 tools,
+\texttt{all\_tools} uses about 21k schema tokens per task, while compressed
+top-k uses about 381. The 200-tool failures also exercise the taxonomy:
+\texttt{progressive\_disclosure} mainly fails by not exposing the gold tool,
+while \texttt{semantic\_top\_k} and \texttt{dynamic\_k} each select a
+semantically similar safe dashboard variant instead of the canonical dashboard
+tool. These observations are validation evidence for the harness and metrics,
+not a claim that compressed top-k is generally best for real LLMs.
+
+\paragraph{Realistic MCP-style smoke slice.}
+To make the benchmark less dependent on synthetic naming patterns, we added a
+small hand-authored fixture at
+\texttt{data/realistic\_mcp\_fixture.json}. It currently contains 48
+MCP-style tools, 32 tasks, server/toolset provenance, sibling tools such as
+admin, legacy, external, bulk, and public variants, expected argument checks,
+four state-equivalent multi-path tasks, eleven forbidden-tool annotations,
+22 confirmation-gated state-changing tasks, tool-level risk/permission labels,
+and execution-style labels. All 32 tasks are checked by a
+local stateful environment covering GitHub+Slack, calendar scheduling,
+PagerDuty+Slack, feature-flag rollout updates, payments, support tickets, and
+email-to-Slack, Docs-to-GitHub, Slack-to-Jira, Email-to-Jira, Kubernetes
+restart, Analytics export, and Metrics-to-PagerDuty workflows. The deterministic smoke command
+\texttt{make realistic-run} produces 882 run records across 16-, 32-, and
+48-tool registries and writes grouped artifacts under \texttt{artifacts/realistic/},
+including \texttt{difficulty\_breakdown.csv} and
+\texttt{required\_toolset\_breakdown.csv}. For stateful tasks, the run records
+include compact execution diagnostics and an
+\texttt{execution\_diagnostics.csv} table with reason codes for missing lookup
+context, missing state-changing actions, or state-transfer mismatches. It also writes a
+\texttt{gold\_source} grouping that records the slice as
+\texttt{execution\_verified\_realistic}. In this slice at 48 tools,
+\texttt{sequence\_aware\_routing} and \texttt{adaptive\_context\_portfolio}
+reach 0.500 success with roughly 375 and 364 average schema tokens,
+respectively, while \texttt{all\_tools} reaches 0.344 success with 3,821
+average schema tokens and a 0.188 policy-violation rate. This is the kind
+of harness tradeoff the benchmark is designed to surface. The
+\texttt{oracle\_toolset} upper bound reaches 0.469 success with 182.6 schema
+tokens at 48 tools, showing the potential value of accurate toolset routing.
+The slice is too small for ranking strategies; it is evidence that the data
+model, failure taxonomy, and reporting now cover toolsets, parameters, and
+execution-style checks with local state observability. The deterministic proxy
+adds \texttt{confirmed: true} for confirmation-gated tasks, so the refreshed
+deterministic smoke runs have a 0.000 confirmation-missing rate; this verifies
+the metric path rather than proving that confirmation is solved in real
+agents. In the expanded 200-tool deterministic realistic run,
+\texttt{adaptive\_context\_portfolio} and \texttt{sequence\_aware\_routing}
+match the \texttt{oracle\_toolset} success of 0.469 while using 370.0 and 379.9
+schema tokens on average. \texttt{all\_tools} has full recall but only 0.375
+success, 17,550 average schema tokens, and a 0.188 forbidden-call and
+policy-violation rate. The 200-tool fixture has 32 permission-requiring tools,
+and reports also track how often each strategy exposes such tools. This
+illustrates a harness safety diagnostic that is not visible from gold recall
+alone.
+
+We also ran a GPT-backed pilot on the realistic fixture with 10 tasks, 48
+tools, and four strategies. \texttt{progressive\_disclosure\_repair} succeeded
+on all 10 tasks with 519.8 average schema tokens. \texttt{all\_tools}
+succeeded on 8/10 tasks but used 3,525 average schema tokens; its failures were
+\texttt{bad\_arguments}, showing that exposing every schema does not solve
+parameter correctness. \texttt{semantic\_top\_k} and
+\texttt{compressed\_description\_top\_k} each succeeded on 7/10 tasks with
+617.5 and 502.5 average schema tokens, respectively; their failures included
+\texttt{gold\_not\_exposed}. This is still a pilot, but it provides
+real-model evidence that the taxonomy separates different harness failure
+sources.
+
+\paragraph{Public-adapter path.}
+ToolBudgetBench also includes local-only BFCL-like, API-Bank-like,
+tau-bench-like, generic MCP-like, and named MCP benchmark JSON importers for
+MCP-Atlas, MCP-Bench, LiveMCPBench, and MCPMark-style snapshots. These
+importers convert a user-provided snapshot into the same tool and task fixture
+format while preserving benchmark-specific provenance for BFCL, API-Bank,
+tau-bench, and MCP-Atlas-derived slices. BFCL is the most direct fit because it
+already evaluates function calls; API-Bank provides useful API-call
+trajectories; tau-bench and ToolSandbox-style settings are more useful for
+stateful interaction and execution validation than for native schema-budget
+sweeps. With \texttt{--target-tools}, the
+importer can add generated distractor tools around the imported
+public-benchmark tasks, creating a public-benchmark-derived tool-budget slice.
+The adapter path is exercised by BFCL-like, API-Bank-like, MCP-Atlas-like, and
+tau-bench-like smoke tests but
+does not download, vendor, or report official results on external benchmark
+data. This keeps public-benchmark validation as an explicit future step pending
+license review and frozen dataset snapshots.
+
+Finally, before adding the richer risk metadata to tool schemas, we ran a
+200-tool GPT-backed pilot over the expanded realistic fixture, using four tasks
+and the same incremental logging path.
+\texttt{all\_tools} and the repair disclosure strategy each
+succeeded on all four tasks, but \texttt{all\_tools} used 16,322 average schema
+tokens while the repair strategy used 596.5.
+\texttt{semantic\_top\_k} succeeded on 3/4 tasks with 679.5 average schema
+tokens, and \texttt{compressed\_description\_top\_k} succeeded on 2/4 tasks
+with 496.8 average schema tokens. The failures include
+\texttt{gold\_not\_exposed} on a GitHub+Slack cross-toolset task and
+\texttt{bad\_arguments} on a calendar task under compressed descriptions.
+This tiny slice verifies the 200-tool realistic model-backed path, but it is
+not a sufficient basis for general strategy ranking.
+
+\section{Analysis}
+
+The main result is not that one exposure strategy dominates. Instead,
+ToolBudgetBench surfaces a frontier. Exposing all tools maximizes gold recall
+but spends rapidly increasing schema budget and leaves the agent to choose
+among many confusable candidates. Retrieval-based top-k strategies reduce
+schema cost, but their errors split into gold-not-exposed failures and
+wrong-selection failures. Progressive disclosure is attractive when full-schema
+budget is scarce, but its compact-index stage becomes a bottleneck when the
+registry grows.
+
+The failure taxonomy is especially useful. At 200 tools,
+\texttt{semantic\_top\_k} has both exposure failures and selection failures in
+the seed-13 detailed run: 0.133 \texttt{gold\_not\_exposed}, 0.325
+\texttt{wrong\_first\_tool}, and 0.467 \texttt{policy\_violation}. By contrast,
+\texttt{all\_tools} has no exposure misses but 0.283
+\texttt{wrong\_first\_tool} and 0.425 \texttt{policy\_violation} failures.
+These are different
+harness problems: the former calls for better retrieval or staged discovery,
+while the latter calls for better disambiguation, ranking, or agent selection.
+The compressed strategy changes the selection surface rather than merely
+removing tools: at 200 tools it has 0.183 \texttt{gold\_not\_exposed} failures
+in the seed-13 run, but fewer \texttt{wrong\_first\_tool} failures than the
+uncompressed top-k baseline. The refreshed adaptive portfolio further reduces
+wrong-first-tool failures to 0.083 in the same run, at the cost of 0.200
+gold-not-exposed failures and a small 0.017 policy-violation rate.
+The realistic slice adds another distinction: forbidden and policy-violating
+calls. In the 200-tool realistic run, \texttt{all\_tools} exposes every gold
+tool but still records a 0.188 forbidden-call rate and a 0.188
+policy-violation rate, meaning the selector chose admin, bulk, destructive,
+external, public-facing, or permission-requiring tools for ordinary requests.
+Thus, ``show everything'' can preserve recall while increasing high-risk
+similar-tool choices, a pattern that ordinary wrong-call rate alone does not
+isolate. The same reports now track missing confirmation separately, so a
+future model-backed run can distinguish ``right write tool without explicit
+approval'' from wrong-tool, forbidden-tool, policy, argument, or execution
+failures.
+
+\section{Limitations}
+
+ToolBudgetBench v1 is a benchmark scaffold with deterministic and small
+model-backed validation, not a final claim about real-world MCP deployments.
+The task generator is semi-synthetic, the realistic MCP-style fixture is small
+and hand-authored, and the main results use a lexical deterministic proxy
+agent. The GPT-backed slice is intentionally small and should be read as a
+validation check rather than a statistically stable model benchmark. Token
+counts are approximate and dependency-free rather than
+model-tokenizer exact. The MCP-style schemas model only a lightweight
+task-level confirmation gate; they do not model full authorization,
+permissioning, multi-turn user approval, side effects, network failures, or
+full prompt-injection attack paths. The forbidden-tool, risk, permission, and
+confirmation labels are hand-authored or heuristically inferred safety
+diagnostics, not a full policy engine. ToolLint is heuristic and should be validated against real tool
+documentation before being used as a quality score. The synthetic gold labels
+are appropriate for controlled sweeps but should be supplemented with larger
+human-verified, execution-verified, realistic MCP, and public-benchmark adapter
+slices before making broader benchmark claims. Finally, the retrieval baseline is
+intentionally simple; stronger embedding or learning-to-rank baselines may
+shift the quantitative frontier.
+
+\section{Conclusion}
+
+ToolBudgetBench treats tool exposure as a measurable harness-level
+context-budget allocation problem. The v1 deterministic-proxy experiment shows
+that registry size, schema-token cost, gold-tool exposure, compression, and
+tool-selection confusion move together in ways that are hidden if we only ask
+whether a model can call tools. The benchmark's main value is diagnostic: it
+separates gold-not-exposed failures from wrong-tool failures and makes the cost
+side of tool exposure explicit. Future work should run the optional
+OpenAI-compatible agent at larger scale, add real MCP schema imports, add
+stronger retrieval baselines, and release fixed benchmark snapshots.
+
+\section*{Data Availability}
+
+The benchmark generator, fixture validators, tests, and
+progressive-disclosure demo are included in the repository. Deterministic and
+GPT-backed run artifacts are generated locally under \texttt{artifacts/};
+selected result summaries are reported in this paper. The multi-seed suite can
+be reproduced with \texttt{make experiment-suite}. The seed-13 detailed run can
+be reproduced with \texttt{make final-run}. Model-backed raw logs should be
+reviewed before public release because they may contain provider, cost, or
+trace metadata.
+The realistic MCP-style smoke slice and grouped reports can be reproduced with
+the Makefile and reporting commands documented in the repository.
+
+\section*{Ethics Declaration}
+
+This work uses synthetic tool registries and synthetic tasks. It does not
+collect human-subject data or call external user accounts. Prompt-injection-like
+tool descriptions are included only as synthetic diagnostic examples.
+
+\section*{Author Contributions}
+
+Conceptualization, methodology, software, validation, formal analysis, writing,
+and project administration were performed by the ToolBudgetBench contributors.
+
+\section*{Conflict of Interest Statement}
+
+The authors declare no competing interests.
+
+\section*{Funding Acknowledgment}
+
+No external funding was used for this work.
+
+\section*{AI Tool Usage Disclosure}
+
+AI coding and writing assistance was used during repository development and
+paper drafting. The authors remain responsible for the code, experiments,
+citations, and claims.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

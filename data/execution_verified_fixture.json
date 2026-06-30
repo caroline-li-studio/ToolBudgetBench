@@ -1,0 +1,124 @@
+{
+  "description": "Execution-verified toy fixture backed by src/toolbudgetbench/execution_fixture.py.",
+  "tools": [
+    {
+      "name": "todo.create_item",
+      "category": "todo",
+      "title": "Create Todo Item",
+      "description": "Create a todo item in the local task list.",
+      "negative_guidance": "Do not use for marking an existing item done.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Todo title."
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "tags": [
+        "create",
+        "todo"
+      ]
+    },
+    {
+      "name": "todo.mark_done",
+      "category": "todo",
+      "title": "Mark Todo Done",
+      "description": "Mark an existing todo item as completed.",
+      "negative_guidance": "Do not use for creating new todo items.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Todo identifier."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "tags": [
+        "update",
+        "todo"
+      ]
+    },
+    {
+      "name": "todo.search_items",
+      "category": "todo",
+      "title": "Search Todo Items",
+      "description": "Search todo items by title or status.",
+      "negative_guidance": "Do not use to modify todo items.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search text."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "tags": [
+        "search",
+        "todo"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "exec_todo_0001",
+      "query": "Create a local todo item named Prepare harness interview.",
+      "kind": "single_tool",
+      "gold_tools": [
+        "todo.create_item"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "todo.create_item"
+        ]
+      ],
+      "expected_result": "created",
+      "gold_source": "execution_verified",
+      "allowed_tools": [
+        "todo.create_item"
+      ],
+      "distractor_tags": [
+        "todo",
+        "create"
+      ]
+    },
+    {
+      "task_id": "exec_todo_0002",
+      "query": "Find the interview todo item, then mark it complete.",
+      "kind": "two_tool_chain",
+      "gold_tools": [
+        "todo.search_items",
+        "todo.mark_done"
+      ],
+      "acceptable_tool_sequences": [
+        [
+          "todo.search_items",
+          "todo.mark_done"
+        ]
+      ],
+      "expected_result": "completed",
+      "gold_source": "execution_verified",
+      "allowed_tools": [
+        "todo.search_items",
+        "todo.mark_done"
+      ],
+      "distractor_tags": [
+        "todo",
+        "search",
+        "update"
+      ]
+    }
+  ]
+}
